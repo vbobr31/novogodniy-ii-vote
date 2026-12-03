@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#091827">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="12 новогодних историй, 6 номинаций. Посмотрите работы и проголосуйте за любимую.">
+  <title>Новогодний ИИ — выбери лучшую работу</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#works">К работам</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Новогодний ИИ — начало страницы"><span class="brand-star">✳</span> НОВОГОДНИЙ ИИ</a>
+    <nav aria-label="Навигация"><a href="#works">Работы</a><a href="#how">Как голосовать</a><a class="nav-vote" id="nav-vote" href="#how">Отдать голос ↗</a></nav>
+  </header>
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy"><p class="eyebrow"><span class="eyebrow-line"></span> ДРУЖЕСКОЕ ГОЛОСОВАНИЕ · ДЕКАБРЬ 2026</p><h1 id="hero-title">У каждой зимы<br>есть <em>своя</em> история<span class="period">.</span></h1><p class="hero-description">Мы подготовили двенадцать работ для конкурса «Новогодний ИИ». Посмотрите все и помогите выбрать одну, которую стоит отправить на конкурс.</p><div class="hero-actions"><a class="button button-primary" href="#works">Смотреть работы <span aria-hidden="true">↓</span></a><a class="button button-secondary" id="hero-vote" href="#how">Сразу к голосованию ↗</a></div><div class="hero-metrics"><div><strong>12</strong><span>работ</span></div><i></i><div><strong>06</strong><span>номинаций</span></div><i></i><div><strong>01</strong><span>выбор</span></div></div></div>
+      <div class="hero-visual"><img src="assets/03_frost_city.webp" alt="Кристаллы инея складываются в зимний город; вдали светится новогодняя ёлка" fetchpriority="high"><div class="hero-visual-label"><span>03 / 12</span><strong>Ледяной город</strong><small>МОРОЗНЫЕ УЗОРЫ</small></div><span class="hero-orbit" aria-hidden="true">✳</span></div>
+    </section>
+    <section class="gallery-section" id="works" aria-labelledby="works-title"><div class="section-heading"><div><p class="eyebrow">ГАЛЕРЕЯ / 12 РАБОТ</p><h2 id="works-title">Выберите то, что <em>зацепило</em></h2><p>У каждой работы есть свой номер. Нажмите на изображение, чтобы рассмотреть его крупнее, или голосуйте прямо с карточки.</p></div><span class="heading-spark" aria-hidden="true">✴</span></div><div class="filters" id="filters" role="group" aria-label="Фильтр по номинациям"></div><div class="gallery-grid" id="gallery-grid"></div></section>
+    <section class="vote-section" id="how" aria-labelledby="vote-title"><div class="vote-decoration" aria-hidden="true">✳</div><div class="vote-copy"><p class="eyebrow">ВАШ ВЫБОР ВАЖЕН</p><h2 id="vote-title">Как отдать <em>голос</em></h2><p>Откройте понравившуюся работу, нажмите «Голосовать» и подтвердите выбор в короткой форме. Можно также открыть общий список из 12 вариантов.</p><p class="vote-note">Пожалуйста, голосуйте один раз. Для ответа не нужен аккаунт Google; адрес электронной почты не собирается. Это наш предварительный выбор, не официальное голосование организаторов конкурса.</p><a class="button button-primary" id="general-vote" href="https://docs.google.com/forms/d/e/1FAIpQLSdGGSyXhwMAMMiayYnmbOpu-x7O2azuwMaX8mpUU2ZsTj91gA/viewform" target="_blank" rel="noopener noreferrer">Открыть форму голосования ↗</a></div><div class="vote-steps"><div><span>01</span><p>Посмотрите галерею</p></div><div><span>02</span><p>Выберите одну работу</p></div><div><span>03</span><p>Подтвердите голос</p></div></div></section>
+  </main>
+  <footer><div><span class="brand-star">✳</span> НОВОГОДНИЙ ИИ <span class="footer-year">2026</span></div><p>Создано для выбора конкурсной работы. Один участник может заявиться только в одну номинацию.</p><a href="#top">Наверх ↑</a></footer>
+  <dialog class="viewer" id="viewer" aria-label="Просмотр работы"><button class="viewer-close" id="viewer-close" aria-label="Закрыть">×</button><div class="viewer-layout"><div class="viewer-image-wrap"><img id="viewer-image" alt=""></div><div class="viewer-side"><span class="viewer-number" id="viewer-number"></span><p class="eyebrow" id="viewer-category"></p><h2 id="viewer-title"></h2><p id="viewer-description"></p><div class="viewer-actions"><a class="button button-primary" id="viewer-vote" href="#" target="_blank" rel="noopener noreferrer">Голосовать за эту работу ↗</a><div class="viewer-arrows"><button id="viewer-prev" aria-label="Предыдущая работа">←</button><button id="viewer-next" aria-label="Следующая работа">→</button></div></div></div></div></dialog>
+</body>
+</html>
