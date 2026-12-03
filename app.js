@@ -1,5 +1,4 @@
-const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdGGSyXhwMAMMiayYnmbOpu-x7O2azuwMaX8mpUU2ZsTj91gA/viewform';
-const FORM_ENTRY = 'entry.1975450129';
+const VOTE_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwPTcS1kWQU_3FPixHGgRFBOvr00IkZtg3AG3rEAS9wHRFZOCpDrm_j5HLG-yVQgWaj-g/exec';
 
 const categories = [
   'Все работы',
@@ -29,16 +28,74 @@ const works = [
 const grid = document.querySelector('#gallery-grid');
 const filters = document.querySelector('#filters');
 const dialog = document.querySelector('#viewer');
+const voteForm = document.querySelector('#vote-form');
+const voteToast = document.querySelector('#vote-toast');
+const viewerVote = document.querySelector('#viewer-vote');
 let activeFilter = 0;
 let activeWork = 0;
+let pendingVote = null;
+let selectedWorkId = localStorage.getItem('newyear-vote-work');
 
-function choiceLabel(work) {
-  return `${work.id} · ${work.title} — ${categories[work.category]}`;
+function getClientId() {
+  let id = localStorage.getItem('newyear-vote-client');
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem('newyear-vote-client', id);
+  }
+  return id;
 }
 
-function voteUrl(work) {
-  return `${FORM_URL}?usp=pp_url&${FORM_ENTRY}=${encodeURIComponent(choiceLabel(work))}`;
+function showToast(message, error = false) {
+  voteToast.textContent = message;
+  voteToast.classList.toggle('is-error', error);
+  voteToast.hidden = false;
 }
+
+function updateVoteButtons() {
+  document.querySelectorAll('[data-vote-id]').forEach(button => {
+    const id = button.dataset.voteId;
+    const selected = id === selectedWorkId;
+    button.disabled = Boolean(pendingVote) || selected;
+    button.textContent = pendingVote?.workId === id ? 'Сохраняем голос…' : selected ? 'Ваш голос ✓' : `Голосовать за №${id} →`;
+  });
+  viewerVote.disabled = Boolean(pendingVote) || works[activeWork].id === selectedWorkId;
+  viewerVote.textContent = pendingVote?.workId === works[activeWork].id ? 'Сохраняем голос…' : works[activeWork].id === selectedWorkId ? 'Ваш голос ✓' : 'Голосовать за эту работу →';
+}
+
+function submitVote(work) {
+  if (pendingVote || work.id === selectedWorkId) return;
+  const nonce = crypto.randomUUID();
+  pendingVote = { workId: work.id, nonce };
+  updateVoteButtons();
+  voteToast.hidden = true;
+  voteForm.action = VOTE_ENDPOINT;
+  voteForm.elements.workId.value = work.id;
+  voteForm.elements.clientId.value = getClientId();
+  voteForm.elements.nonce.value = nonce;
+  pendingVote.timeout = setTimeout(() => {
+    pendingVote = null;
+    updateVoteButtons();
+    showToast('Не удалось подтвердить голос. Проверьте соединение и попробуйте ещё раз.', true);
+  }, 25000);
+  voteForm.submit();
+}
+
+window.addEventListener('message', event => {
+  if (!['https://script.google.com', 'https://script.googleusercontent.com'].includes(event.origin)) return;
+  const result = event.data;
+  if (!pendingVote || result?.type !== 'newyear-vote-result' || result.nonce !== pendingVote.nonce) return;
+  clearTimeout(pendingVote.timeout);
+  pendingVote = null;
+  if (result.ok && works.some(work => work.id === result.workId)) {
+    selectedWorkId = result.workId;
+    localStorage.setItem('newyear-vote-work', selectedWorkId);
+    const work = works.find(item => item.id === selectedWorkId);
+    showToast(`Голос за «${work.title}» сохранён. Спасибо!`);
+  } else {
+    showToast(result.message || 'Не удалось сохранить голос. Попробуйте ещё раз.', true);
+  }
+  updateVoteButtons();
+});
 
 function renderFilters() {
   filters.replaceChildren(...categories.map((label, index) => {
@@ -82,13 +139,13 @@ function renderGallery() {
     const description = document.createElement('p');
     description.className = 'work-description';
     description.textContent = work.description;
-    const vote = document.createElement('a');
+    const vote = document.createElement('button');
+    vote.type = 'button';
     vote.className = 'work-vote';
-    vote.href = voteUrl(work);
-    vote.target = '_blank';
-    vote.rel = 'noopener noreferrer';
-    vote.textContent = `Голосовать за №${work.id} ↗`;
+    vote.dataset.voteId = work.id;
+    vote.textContent = `Голосовать за №${work.id} →`;
     vote.setAttribute('aria-label', `Голосовать за работу ${work.id}: ${work.title}`);
+    vote.addEventListener('click', () => submitVote(work));
     info.append(category, heading, description, vote);
     const number = document.createElement('span');
     number.className = 'work-number';
@@ -96,6 +153,7 @@ function renderGallery() {
     card.append(imageButton, number, info);
     return card;
   }));
+  updateVoteButtons();
 }
 
 function openViewer(index) {
@@ -107,7 +165,8 @@ function openViewer(index) {
   document.querySelector('#viewer-category').textContent = categories[work.category];
   document.querySelector('#viewer-title').textContent = work.title;
   document.querySelector('#viewer-description').textContent = work.description;
-  document.querySelector('#viewer-vote').href = voteUrl(work);
+  viewerVote.dataset.voteId = work.id;
+  updateVoteButtons();
   if (!dialog.open) dialog.showModal();
 }
 
@@ -120,12 +179,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'ArrowLeft') openViewer(activeWork - 1);
   if (event.key === 'ArrowRight') openViewer(activeWork + 1);
 });
-for (const id of ['nav-vote', 'hero-vote']) {
-  const link = document.getElementById(id);
-  link.href = FORM_URL;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-}
+viewerVote.addEventListener('click', () => submitVote(works[activeWork]));
 
 renderFilters();
 renderGallery();
