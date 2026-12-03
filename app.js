@@ -81,7 +81,7 @@ function submitVote(work) {
 }
 
 window.addEventListener('message', event => {
-  if (!['https://script.google.com', 'https://script.googleusercontent.com'].includes(event.origin)) return;
+  if (event.origin !== 'https://script.google.com' && !/^https:\/\/(?:[a-z0-9-]+-)?script\.googleusercontent\.com$/i.test(event.origin)) return;
   const result = event.data;
   if (!pendingVote || result?.type !== 'newyear-vote-result' || result.nonce !== pendingVote.nonce) return;
   clearTimeout(pendingVote.timeout);
